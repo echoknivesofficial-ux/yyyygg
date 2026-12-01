@@ -1,0 +1,13 @@
+{
+  "name": "grade8-sports-poll",
+  "version": "1.0.0",
+  "description": "Grade 8 section voting site for Volleyball and Basketball, one vote per IP address.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "license": "MIT"
+}
