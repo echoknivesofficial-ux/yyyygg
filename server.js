@@ -10,9 +10,13 @@ const crypto = require("crypto");
 
 const PORT = process.env.PORT || 3000;
 
-// Set TRUST_PROXY=true ONLY if the site sits behind a reverse proxy or host
-// (Render, Railway, Nginx, Cloudflare, etc.) that sets X-Forwarded-For.
-const TRUST_PROXY = process.env.TRUST_PROXY === "true";
+// Behind a proxy (Render, Railway, Nginx, Cloudflare, etc.) the real visitor IP
+// is in X-Forwarded-For. Render sets RENDER=true automatically, so this is on there.
+const TRUST_PROXY = process.env.TRUST_PROXY === "true" || process.env.RENDER === "true";
+
+// Origin(s) allowed to call this API from a browser. "*" allows any site.
+// To lock it down, set ALLOWED_ORIGIN to your frontend URL, e.g. https://yourname.github.io
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
 
 const SECTIONS = ["Irigaray", "Franco", "Alfieri", "Oliveira", "Hererro", "Rutan", "Goyeneche"];
 const SPORTS = ["volleyball", "basketball"];
@@ -105,6 +109,16 @@ function readBody(req, limit) {
 const server = http.createServer(async (req, res) => {
   const url = req.url.split("?")[0];
   const ipHash = hashIp(getIp(req));
+
+  // CORS so the frontend can be hosted on a different domain
+  res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Vary", "Origin");
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    return res.end();
+  }
 
   if (req.method === "GET" && (url === "/" || url === "/index.html")) {
     fs.readFile(HTML_FILE, (err, html) => {
